@@ -8,7 +8,7 @@ env:
   AZ_CAE_NAME: "cae-ghrunner-ghapp-pem"
   AZ_CAJ_NAME: "caj-ghrunner-ghapp-pem"
   AZ_LAW_NAME: "log-runner-ghapp-pem"
-  GH_ORG_NAME: "microsoft"
+  GH_ORG_NAME: "fimdim"
   GH_REPO_NAME: "gh-runners-caj-starter"
 
 on:
