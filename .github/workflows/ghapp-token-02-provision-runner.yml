@@ -8,7 +8,7 @@ env:
   AZ_CR_NAME: "crghrunnerghapptoken"
   IMAGE_NAME: "gh-runner-ghapp-token:1.0"
   AZ_LAW_NAME: "log-runner-ghapp-token"
-  GH_ORG_NAME: "microsoft"
+  GH_ORG_NAME: "fimdim"
   GH_REPO_NAME: "gh-runners-caj-starter"
 
 on:
