@@ -24,7 +24,7 @@ jobs:
 
     steps:
       - name: Azure login
-        uses: azure/login@v3
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3
         with:
           client-id: ${{ secrets.AZ_CLIENT_ID }}
           tenant-id: ${{ secrets.AZ_TENANT_ID }}
@@ -44,13 +44,17 @@ jobs:
         id: get-log-key
         run: |
           LAW_KEY=$(az monitor log-analytics workspace get-shared-keys -g $AZ_RG_NAME -n $AZ_LAW_NAME --query 'primarySharedKey' -o tsv)
+          echo "::add-mask::$LAW_KEY"
           echo "LAW_KEY=$LAW_KEY" >> "$GITHUB_OUTPUT"
 
       - name: Deploy container app environment
+        env:
+          LAW_CUSTOMER_ID: ${{ steps.get-log-customer-id.outputs.LAW_CUSTOMER_ID }}
+          LAW_KEY: ${{ steps.get-log-key.outputs.LAW_KEY }}
         run: |
           az containerapp env create -n $AZ_CAE_NAME -g $AZ_RG_NAME -l $AZ_LOCATION \
-            --logs-workspace-id ${{ steps.get-log-customer-id.outputs.LAW_CUSTOMER_ID }} \
-            --logs-workspace-key ${{ steps.get-log-key.outputs.LAW_KEY }}
+            --logs-workspace-id "$LAW_CUSTOMER_ID" \
+            --logs-workspace-key "$LAW_KEY"
 
       - name: Deploy container app job
         run: |

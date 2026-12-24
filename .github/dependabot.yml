@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directories:
+      - /runner/pat
+      - /runner/ghapp-pem
+      - /runner/ghapp-token
+    schedule:
+      interval: weekly

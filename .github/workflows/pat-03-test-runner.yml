@@ -3,6 +3,9 @@ name: pat-03-test-runner
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
 
   test:
