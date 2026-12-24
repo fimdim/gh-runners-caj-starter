@@ -25,10 +25,14 @@ SIGNATURE=$( openssl dgst -sha256 -sign "${tmp_dir}/github.pem" "${tmp_dir}/head
 rm -rf "${tmp_dir}"
 
 JWT="${HEADER_PAYLOAD}"."${SIGNATURE}"
-INSTALL_TOKEN_PAYLOAD=$(curl --request POST --url "https://api.github.com/app/installations/${GH_APP_INSTALL_ID}/access_tokens" --header "Accept: application/vnd.github+json" --header "Authorization: Bearer ${JWT}" --header "X-GitHub-Api-Version: 2022-11-28")
+REPO_NAME="${REPO_URL##*/}"
+INSTALL_TOKEN_PAYLOAD=$(curl --request POST --url "https://api.github.com/app/installations/${GH_APP_INSTALL_ID}/access_tokens" --header "Accept: application/vnd.github+json" --header "Authorization: Bearer ${JWT}" --header "X-GitHub-Api-Version: 2022-11-28" --data "{\"repositories\":[\"${REPO_NAME}\"]}")
 INSTALL_TOKEN=$(echo ${INSTALL_TOKEN_PAYLOAD} | jq .token --raw-output)
 
 # Retrieve a short lived runner registration token using the INSTALL_TOKEN
 REGISTRATION_TOKEN="$(curl --request POST --url $REGISTRATION_TOKEN_API_URL --header "Accept: application/vnd.github+json" --header "Authorization: Bearer ${INSTALL_TOKEN}" --header "X-GitHub-Api-Version: 2022-11-28"| jq -r '.token')"
 
-./config.sh --url $REPO_URL --token $REGISTRATION_TOKEN --labels runner-ghapp-pem --unattended --ephemeral && ./run.sh
+# Remove long-lived credentials so job steps on this runner cannot read them
+unset GH_PAT GH_APP_PEM GH_APP_TOKEN INSTALL_TOKEN INSTALL_TOKEN_PAYLOAD JWT
+
+./config.sh --url "$REPO_URL" --token "$REGISTRATION_TOKEN" --labels runner-ghapp-pem --unattended --ephemeral && exec ./run.sh
